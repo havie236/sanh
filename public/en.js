@@ -560,7 +560,7 @@ window.EN = {
   "Chính": "Main",
   "Tìm chỗ": "Search",
   "Đối tác": "Partner",
-  "Cho thuê chỗ": "List a space",
+  "Cho thuê": "List a space",
   "Tìm phòng họp, không gian workshop và studio tại TP.HCM. Bản thử nghiệm.": "Find meeting rooms, workshop spaces and studios in Ho Chi Minh City. Test version.",
   "Cuối trang": "Footer",
   "Tất cả không gian": "All spaces",
