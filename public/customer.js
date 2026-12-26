@@ -24,7 +24,6 @@ const Home = ({ app }) => {
     ${fresh.length > 0 && html`<h2 className="more">${tr`Địa điểm mới`}</h2><${Cards} list=${fresh.slice(0, 4)} app=${app} />`}
     <h2 className="more">${tr`Chọn theo loại không gian`}</h2><div className="cats">${[['meeting_room', 'meeting-1'], ['workshop_space', 'lounge-1'], ['studio', 'studio-3']].map(([k, i]) => html`<a key=${k} href=${'#search?t=' + k}><${Media} image=${`photos/stock/${i}.jpg`} label="" /><span>${DB.types[k]}</span></a>`)}</div>
     <h2 className="more">${tr`Chọn theo khu vực`}</h2><ul className="areas">${Object.entries(DB.areas).filter(([k]) => count(k)).sort((a, b) => count(b[0]) - count(a[0])).map(([k, v]) => html`<li key=${k}><a href=${'#search?a=' + k}><b>${v}</b><span>${tr`${count(k)} địa điểm`}</span></a></li>`)}</ul></section>
-  <section className="how"><div className="wrap"><h2>${tr`Đặt chỗ như thế nào?`}</h2><ol><li><b>${tr`Gửi yêu cầu`}</b><p>${tr`Chọn ngày, giờ và số khách. Gửi miễn phí, chưa ràng buộc gì.`}</p></li><li><b>${tr`Nhận trả lời`}</b><p>${tr`Báo giá và câu trả lời hiện ngay trong yêu cầu của bạn.`}</p></li><li><b>${tr`Đồng ý để chốt`}</b><p>${tr`Chỉ chốt khi bạn đồng ý. Bạn thanh toán trực tiếp cho địa điểm.`}</p></li></ol></div></section>
   <section className="wrap offer"><div><h2>${tr`Bạn có không gian cho thuê?`}</h2><p>${tr`Nhận quản lý địa điểm đã có trên ${NAME} hoặc đăng địa điểm mới. Trả lời yêu cầu và quản lý lịch ở một nơi.`}</p></div><a className="btn" href="#partner">${tr`Trở thành đối tác`}</a></section>`;
 };
 
