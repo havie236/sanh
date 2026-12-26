@@ -1,7 +1,7 @@
 # Sảnh: from zero to a live prototype
 
-`public/` is the website. `supabase/` holds the two database files. There is nothing to install.
-Until step 3 the site runs in demo mode: it works, but data stays in one browser.
+`public/` is the website. `supabase/` holds the database files, run in number order. There is nothing to install.
+The site needs step 3 before it shows anything.
 
 ## 1. Put the code on GitHub
 1. Create an account at github.com, then a new **private** repository named `sanh`.
@@ -10,7 +10,7 @@ Until step 3 the site runs in demo mode: it works, but data stays in one browser
 ## 2. Create the database (Supabase, free plan)
 1. Create an account at supabase.com and a new project. Pick the Singapore region if it is offered. Save the database password somewhere safe.
 2. Open **SQL Editor**. Paste all of `supabase/01_schema.sql` and press **Run**. Do this once.
-3. Do the same with `supabase/02_data.sql`. This one is safe to run again.
+3. Do the same with `02_data.sql`, `03_portals.sql` and `04_listings.sql`, in that order.
 4. Check: **Table Editor > spaces** should show 72 rows.
 
 ## 3. Connect the website to the database
@@ -21,7 +21,7 @@ Until step 3 the site runs in demo mode: it works, but data stays in one browser
 ## 4. Put it online (Vercel)
 1. Create an account at vercel.com with your GitHub login. Choose **Add New > Project** and import `sanh`.
 2. Leave the framework as **Other** and press **Deploy**. If it asks for an output directory, enter `public`.
-3. Copy your new address. In Supabase, open **Authentication > URL Configuration** and paste it as the **Site URL**, and also under **Redirect URLs**.
+3. Copy your new address. In Supabase, open **Authentication > URL Configuration** and paste it as the **Site URL**, and also under **Redirect URLs** with `/**` at the end. To sign in on preview links too, add `https://sanh-*-havy6.vercel.app/**`.
 
 From now on, every change saved on GitHub goes live by itself.
 
@@ -47,7 +47,8 @@ To send 6-digit codes to anyone:
 - [ ] As admin, accept a request for a **demo** space. The customer view shows **Đã xác nhận mô phỏng**.
 - [ ] As admin, a request for a **real** space can only be marked as processed or declined.
 - [ ] A second, non-admin account cannot see your requests or open `#admin`.
+- [ ] Claim a **demo** venue with your own account, approve it in Admin, send a request, quote it, and accept the quote.
 
 ## Good to know
 - Free Supabase projects pause after a week without activity. Open the dashboard and restore it before a demo.
-- To add research: `python3 build_data.py <workbook.xlsx>`, then run `02_data.sql` again.
+- To add research: `python3 build_data.py <workbook.xlsx>`, then run `04_listings.sql` again. Venues with a partner are left alone.

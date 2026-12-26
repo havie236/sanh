@@ -1,4 +1,4 @@
-"""Turn the market-research workbook into data.js.  python3 build_data.py <workbook.xlsx>   (writes public/data.js and supabase/02_data.sql)
+"""Turn the market-research workbook into data.js.  python3 build_data.py <workbook.xlsx>   (writes supabase/04_listings.sql)
 Untranslated text is kept as written in the sheet and reported, never dropped or guessed."""
 import openpyxl, json, re, sys
 src = sys.argv[1]
@@ -11,6 +11,9 @@ TYPE = {'Meeting Room': 'meeting_room', 'Conference Room': 'meeting_room', 'Boar
 EVENT = {'Meeting': 'meeting', 'Workshop': 'workshop', 'Training': 'training', 'Photography': 'photo_shoot', 'Filming': 'filming'}
 UNIT = {'Per Hour': 'hour', 'Per Session': 'session'}
 AREA = {'V001': 'td', 'V002': 'q1', 'V003': 'td', 'V004': 'q1', 'V005': 'q1', 'V006': 'td', 'V007': 'thuduc', 'V008': 'pn', 'V009': 'q1', 'V010': 'q7', 'V011': 'q4', 'V012': 'q7', 'V013': 'q3', 'V014': 'q12', 'V015': 'thuduc', 'V016': 'tp', 'V017': 'q10', 'V018': 'q3', 'V019': 'q1', 'V020': 'q1'}
+# Placed by street from general knowledge of the city, accurate to a few hundred metres at best. Shown as "approximate" until an admin confirms the pin.
+GEO = {'V001': (10.8036, 106.7315), 'V002': (10.7895, 106.6995), 'V003': (10.8030, 106.7395), 'V004': (10.7820, 106.7060), 'V005': (10.7915, 106.6935), 'V006': (10.8045, 106.7375), 'V007': (10.7700, 106.7560), 'V008': (10.7985, 106.6860), 'V009': (10.7860, 106.6985), 'V010': (10.7290, 106.7210),
+       'V011': (10.7610, 106.7010), 'V012': (10.7530, 106.7280), 'V013': (10.7875, 106.6840), 'V014': (10.8420, 106.6290), 'V015': (10.8290, 106.7140), 'V016': (10.7870, 106.6290), 'V017': (10.7830, 106.6660), 'V018': (10.7850, 106.6950), 'V019': (10.7738, 106.7045), 'V020': (10.7757, 106.7012)}
 AMEN = {'Wi-Fi': 'wifi', 'Air Conditioning': 'ac', 'Projector': 'projector', 'LED Screen / TV': 'screen', 'Microphone': 'microphone', 'Sound System': 'pa', 'Whiteboard': 'whiteboard', 'Stage': 'stage', 'Tables and Chairs': 'tables_chairs', 'Natural Light': 'natural_light', 'Wheelchair Accessibility': 'wheelchair', 'In-house Catering': 'catering', 'External Catering Allowed': 'own_catering', 'Technical Support': 'support'}
 LAY = {'Theatre Capacity': 'Rạp hát', 'Classroom Capacity': 'Lớp học', 'Boardroom Capacity': 'Bàn họp', 'U-shape Capacity': 'Chữ U', 'Banquet Capacity': 'Bàn tiệc', 'Standing Capacity': 'Đứng'}
 CAPNOTE = {'S021': 'Quảng bá cho hơn 40 khách', 'S041': 'Có lựa chọn 30, 50 và 100 chỗ'}
@@ -109,7 +112,7 @@ for s in T['Spaces']:
         rates.append({'amount': num(p['Price Amount']), 'unit': u, 'label': vi(c) or 'Giá công bố',
             # headline price = open to anyone, normal-length booking, published by the venue itself
             'headline': not re.search(r'^Member|from hour|from fourth|longer than|Deskimo', c),
-            'min_hours': num(p['Minimum Booking Duration (hours)']) if u == 'hour' else None, 'vat': {'No': False, 'Yes': True}.get(p['VAT Included']),
+            'days': 'weekday' if c.startswith('Weekdays') else 'weekend' if c.startswith('Weekends') else None, 'min_hours': num(p['Minimum Booking Duration (hours)']) if u == 'hour' else None, 'vat': {'No': False, 'Yes': True}.get(p['VAT Included']),
             'deposit': vi(p['Deposit Requirement']), 'includes': vi(p['Price Inclusions']), 'extra': vi(p['Additional Fees'])})
     e = evid[s['Space ID']]
     spaces.append({'space_id': k.lower(), 'venue_id': sid(s['Venue ID']).lower(), 'space_name': s['Space Name'], 'space_type': ty,
@@ -120,10 +123,10 @@ for s in T['Spaces']:
 for v in T['Venues']:
     k = sid(v['Venue ID'])
     if k not in AREA: missing.add('area: ' + k)
-    venues.append({'venue_id': k.lower(), 'venue_name': v['Venue Name'], 'area': AREA.get(k), 'address': v['Address'].replace('floors', 'tầng').replace('1st floor', 'Tầng 1').replace('2nd floor', 'Tầng 2').replace('8th floor', 'Tầng 8').replace('Floors', 'Tầng'), 'ward': ward(v['Ward / Area'], v['Address']), 'about': vi(v['Venue Description']), 'website': v['Official Website'], 'parking': v['Parking Availability'] == 'Yes', 'lat': num(v['Latitude']), 'lng': num(v['Longitude']), 'record_mode': 'real'})
+    venues.append({'venue_id': k.lower(), 'venue_name': v['Venue Name'], 'area': AREA.get(k), 'address': v['Address'].replace('floors', 'tầng').replace('1st floor', 'Tầng 1').replace('2nd floor', 'Tầng 2').replace('8th floor', 'Tầng 8').replace('Floors', 'Tầng'), 'ward': ward(v['Ward / Area'], v['Address']), 'about': vi(v['Venue Description']), 'website': v['Official Website'], 'parking': v['Parking Availability'] == 'Yes', 'lat': num(v['Latitude']) or GEO.get(k, (None, None))[0], 'lng': num(v['Longitude']) or GEO.get(k, (None, None))[1], 'geo_status': 'confirmed' if num(v['Latitude']) else 'approx' if k in GEO else None, 'record_mode': 'real'})
 # Fictional listings, always labelled demo. Only these can be "accepted" in the pilot.
 for vid, name, area, about in [('d01', 'Nhà Mây Trắng', 'q1', 'Địa điểm hư cấu dùng để chạy thử.'), ('d02', 'Xưởng Gạch Non', 'pn', 'Địa điểm hư cấu dùng để chạy thử.')]:
-    venues.append({'venue_id': vid, 'venue_name': name, 'area': area, 'address': 'Địa chỉ mẫu', 'ward': '', 'about': about, 'website': None, 'parking': True, 'lat': None, 'lng': None, 'record_mode': 'demo'})
+    venues.append({'venue_id': vid, 'venue_name': name, 'area': area, 'address': 'Địa chỉ mẫu', 'ward': '', 'about': about, 'website': None, 'parking': True, 'lat': None, 'lng': None, 'geo_status': None, 'record_mode': 'demo'})
 def demo(sid_, vid, name, ty, ev, cap, price, am, desc, img):
     spaces.append({'space_id': sid_, 'venue_id': vid, 'space_name': name, 'space_type': ty, 'event_types': ev, 'max_capacity': cap, 'capacity_note': None, 'layouts': {}, 'floor_area': None,
         'rates': [{'amount': price, 'unit': 'hour', 'label': 'Giá mẫu', 'headline': True, 'min_hours': None, 'vat': None, 'deposit': None, 'includes': None, 'extra': None}], 'quote_note': None, 'amenities': am, 'description': desc,
@@ -133,11 +136,12 @@ demo('demo2', 'd02', 'Xưởng Bàn Dài', 'workshop_space', ['workshop', 'train
 demo('demo3', 'd02', 'Studio Tường Trắng', 'studio', ['photo_shoot', 'filming'], 15, 650000, ['wifi', 'ac', 'natural_light'], 'Phông cong trắng và một mặt cửa sổ.', 'placeholder:studio/stone')
 
 rows = lambda a: '[\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in a) + '\n]'
-open('public/data.js', 'w').write('// Generated by build_data.py. Used when no database is connected. null means "not verified".\nwindow.SAMPLE = { venues: ' + rows(venues) + ',\nspaces: ' + rows(spaces) + ' };\n')
-def upsert(t, key, a):
+def upsert(t, key, a, keep):
     cols = list(a[0]); assert '$json$' not in json.dumps(a)
-    return f"insert into public.{t} ({', '.join(cols)})\nselect {', '.join(cols)} from jsonb_populate_recordset(null::public.{t}, $json${rows(a)}$json$)\non conflict ({key}) do update set " + ', '.join(f'{c} = excluded.{c}' for c in cols if c != key and c != 'status') + ';\n'
-open('supabase/02_data.sql', 'w').write('-- Generated by build_data.py. Safe to run again: it updates listings and keeps your publish/hide choices.\n' + upsert('venues', 'venue_id', venues) + '\n' + upsert('spaces', 'space_id', spaces))
+    return f"insert into public.{t} ({', '.join(cols)})\nselect {', '.join(cols)} from jsonb_populate_recordset(null::public.{t}, $json${rows(a)}$json$)\non conflict ({key}) do update set " + ', '.join(f'{c} = excluded.{c}' for c in cols if c not in (key, 'status')) + f'\nwhere {keep};\n'
+free = 'not exists (select 1 from public.venues v where v.venue_id = {}.venue_id and v.owner_id is not null)'
+sql = upsert('venues', 'venue_id', venues, "venues.owner_id is null and venues.geo_status is distinct from 'confirmed'") + '\n' + upsert('spaces', 'space_id', spaces, free.format('spaces'))
+open('supabase/04_listings.sql', 'w').write('-- Generated by build_data.py. Run after 03. Safe to run again: venues with an owner, confirmed pins and publish/hide choices are left alone.\n' + sql)
 print(len(spaces), 'spaces,', len({s['venue_id'] for s in spaces}), 'venues; left out:', skipped)
 print('priced', sum(any(r['headline'] for r in s['rates']) for s in spaces), '| no capacity', [s['space_id'] for s in spaces if not s['max_capacity']])
 print('max above every published layout:', [(s['space_id'], s['space_name'], s['max_capacity'], s['layouts']) for s in spaces if s['layouts'] and s['max_capacity'] and max(s['layouts'].values()) < s['max_capacity']])
