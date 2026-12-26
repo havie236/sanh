@@ -21,7 +21,7 @@ The site needs step 3 before it shows anything.
 ## 4. Put it online (Vercel)
 1. Create an account at vercel.com with your GitHub login. Choose **Add New > Project** and import `sanh`.
 2. Leave the framework as **Other** and press **Deploy**. If it asks for an output directory, enter `public`.
-3. Copy your new address. In Supabase, open **Authentication > URL Configuration** and paste it as the **Site URL**, and also under **Redirect URLs** with `/**` at the end. To sign in on preview links too, add `https://sanh-*-havy6.vercel.app/**`.
+3. Copy your new address. In Supabase, open **Authentication > URL Configuration** and paste it as the **Site URL**, and also under **Redirect URLs** with `/**` at the end. To sign in on preview links too, add `https://spot-*-havy6.vercel.app/**`.
 
 From now on, every change saved on GitHub goes live by itself.
 

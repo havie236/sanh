@@ -1,6 +1,6 @@
 # spot. working notes for Claude
 
-Brand: **spot.** with the tagline "Find your perfect spot." in English and "Tìm địa điểm tổ chức sự kiện" in Vietnamese. Inside a sentence write `NAME` (spot, no full stop). Colours are the tokens at the top of `index.html`: primary #28645A, secondary #DCEBE5, background #FAF9F6, border #E7E5DF, text #24312E. The repository, web address and `sanh-*` browser keys keep the old name.
+Brand: **spot.** with the tagline "Find your perfect spot." in English and "Tìm địa điểm tổ chức sự kiện" in Vietnamese. Inside a sentence write `NAME` (spot, no full stop). Colours are the tokens at the top of `index.html`: primary #28645A, secondary #DCEBE5, background #FAF9F6, border #E7E5DF, text #24312E. The Vercel project is named `spot`. The repository, the old live address sanh-five.vercel.app and the `sanh-*` browser keys keep the old name.
 
 Request-to-book pilot for meeting rooms, workshop spaces and studios in Ho Chi Minh City. Vietnamese UI by default with an English switch, VND, Asia/Ho_Chi_Minh.
 Specs 01-10 still apply, except **PD04 is replaced: Supabase (Postgres) is the database; the research workbook is only an import source.** This removes the single-writer queue, mutation log and always-running server from docs 05 and 08.
