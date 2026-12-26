@@ -39,7 +39,7 @@ const Store = (() => {
       if (!sb) { if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'); sb = supabase.createClient(c.supabaseUrl, c.supabaseKey, { auth: { flowType: 'pkce' } });
         sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' && session?.user.id === me?.id || !['SIGNED_IN', 'SIGNED_OUT'].includes(ev)) return; setTimeout(async () => { await who(session); await load(); tell(); }); }); }
       const { data } = await sb.auth.getSession(); await who(data.session); await load(); },
-    sendCode: async email => ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } })), verify: async (email, token) => ok(await sb.auth.verifyOtp({ email, token, type: 'email' })), signOut: () => sb.auth.signOut(),
+    sendCode: async email => ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } })), verify: async (email, token) => ok(await sb.auth.verifyOtp({ email, token, type: 'email' })), signOut: () => sb.auth.signOut(), google: async () => ok(await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } })),
     // everything a signed-in person's screens need, in one go
     mine: async () => { if (!me) return { fav: [], bookings: [], inbox: [], every: [], claims: [], notes: [] };
       const q = (t, o) => sb.from(t).select('*').order(o, { ascending: false }), [fav, bookings, inbox, every, claims, notes] = await Promise.all([q('favourites', 'created_at'), q('bookings', 'created_at').eq('customer_id', me.id), rpc('partner_inbox', {}), me.admin ? q('bookings', 'created_at').then(ok) : [], q('venue_claims', 'created_at').then(ok), q('notifications', 'id').is('read_at', null).then(ok)]);
@@ -49,7 +49,7 @@ const Store = (() => {
     blockedOn: async day => ok(await sb.from('blocked_dates').select('space_id').eq('day', day)).map(x => x.space_id),
     blockedDays: async id => ok(await sb.from('blocked_dates').select('day').eq('space_id', id)).map(x => x.day),
     setBlocked: async (id, day, on) => { ok(await (on ? sb.from('blocked_dates').insert({ space_id: id, day }) : sb.from('blocked_dates').delete().eq('space_id', id).eq('day', day))); },
-    create: (s, d) => rpc('request_booking', { p_space_id: s.space_id, p_event_type: d.event, p_date: d.date, p_start: d.start, p_end: d.end, p_guests: +d.guests, p_note: d.note, p_accepted: d.ok, p_request_key: d.key, p_name: d.name, p_phone: d.phone, p_flexible: d.flexible }),
+    create: (s, d) => rpc('request_booking', { p_space_id: s.space_id, p_event_type: d.event, p_date: d.date, p_start: d.start, p_end: d.end, p_guests: +d.guests, p_note: d.note, p_accepted: d.ok, p_request_key: d.key, p_name: d.name, p_phone: '', p_flexible: d.flexible }),
     withdraw: id => rpc('withdraw_booking', { p_id: id }), answer: (id, yes) => rpc('answer_quote', { p_id: id, p_accept: yes }), send: (id, body) => rpc('send_message', { p_id: id, p_body: body }), read: id => rpc('mark_read', { p_id: id }),
     quote: (id, q) => rpc('send_quote', { p_id: id, p_amount: q.amount, p_deposit: q.deposit, p_note: q.note, p_days: q.days }), decide: (id, yes, why) => rpc('decide_booking', { p_id: id, p_approve: yes, p_reason: why || '' }),
     claim: (id, message) => rpc('claim_venue', { p_venue_id: id, p_message: message }), decideClaim: (id, yes) => rpc('decide_claim', { p_id: id, p_approve: yes }),

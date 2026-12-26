@@ -8,7 +8,7 @@ Specs 01-10 still apply, except **PD04 is replaced: Supabase (Postgres) is the d
 The owner also asked for a partner portal, quotes and messages on 26 Dec 2026, so **PD06 (no host portal) is replaced**. See DATAFLOW.md for how everything connects and BACKLOG.md for what is next.
 
 ## Map
-- `public/index.html` styles and tokens. `ui.js` shared components and maps. `store.js` vocabulary and every Supabase call. `customer.js` customer portal and the shared booking page. `work.js` partner and admin portals. `app.js` routes and session. `photos/` cover and stock photos, listed in `photos/SOURCES.md`. `i18n.js` language switch, `en.js` English text. No build step.
+- `public/index.html` styles and tokens. `ui.js` shared components and maps. `store.js` vocabulary and every Supabase call. `customer.js` customer portal and the shared booking page. `work.js` partner and admin portals. `pages.js` sign-in, account, partner welcome, help and terms. `app.js` routes, header, footer and session. `photos/` cover and stock photos, listed in `photos/SOURCES.md`. `i18n.js` language switch, `en.js` English text. No build step.
 - `supabase/01`-`07` run in order, once each. Only 04 is safe to repeat; do not rerun 02 after 03, it would overwrite partner edits. `build_data.py` writes 04 from the research workbook.
 
 ## Rules
@@ -23,9 +23,15 @@ The owner also asked for a partner portal, quotes and messages on 26 Dec 2026, s
 5. Only the publishable key may appear in this repository.
 6. Change only what was asked. Test the customer path and the admin path after each change.
 
+7. No phone, Zalo or other outside contact is asked for when booking. Customers and venues talk inside the request (owner, 27 Dec 2026).
+
 ## Two languages
 - Write new text in Vietnamese inside `tr('...')` or tr`...`, and add its English to `en.js` in the same change. The key must match exactly.
 - Listing text is stored in Vietnamese and translated on display when `en.js` has an entry. Text a partner types is shown as typed. Edit forms always show the stored original.
+
+## Shared pieces, use these instead of making new ones
+`Act` (button that shows it is working), `DatePick` and `Month` (dates), `Picks` (many yes/no choices), `Empty`, `Back`, `Crumbs`, `Faq`, `Confirm` through `app.ask` (`hard: true` for red), `app.say(text, true)` for an error. Errors go next to the field, not only in a message at the bottom.
+`CONFIG.google = true` shows the Google sign-in button; turn it on only after Google is set up in Supabase.
 
 ## Ways of working
 - Work on a branch, open a pull request, and leave merging to the owner. `main` is the live site.
