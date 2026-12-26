@@ -10,8 +10,8 @@ The site needs step 3 before it shows anything.
 ## 2. Create the database (Supabase, free plan)
 1. Create an account at supabase.com and a new project. Pick the Singapore region if it is offered. Save the database password somewhere safe.
 2. Open **SQL Editor**. Paste all of `supabase/01_schema.sql` and press **Run**. Do this once.
-3. Do the same with `02_data.sql`, `03_portals.sql`, `04_listings.sql`, `05_scouting.sql` and `06_scouted_venues.sql`, in that order.
-4. Check: **Table Editor > spaces** should show 73 rows, and **venues** 228.
+3. Do the same with `02_data.sql`, `03_portals.sql`, `04_listings.sql`, `05_scouting.sql`, `06_scouted_venues.sql` and `07_requests_for_every_venue.sql`, in that order.
+4. Check: **Table Editor > spaces** should show 279 rows, and **venues** 228.
 
 ## 3. Connect the website to the database
 1. In Supabase, open **Project Settings** and find the project URL and the **publishable** key.
@@ -44,10 +44,9 @@ To send 6-digit codes to anyone:
 ## Check that it works
 - [ ] Send a request, reload, and it is still under **Yêu cầu của tôi**.
 - [ ] Sign in on another device and see the same request.
-- [ ] As admin, accept a request for a **demo** space. The customer view shows **Đã xác nhận mô phỏng**.
-- [ ] As admin, a request for a **real** space can only be marked as processed or declined.
+- [ ] As admin, a request for a venue without a partner account can only be answered by message, marked as handled, or declined.
 - [ ] A second, non-admin account cannot see your requests or open `#admin`.
-- [ ] Claim a **demo** venue with your own account, approve it in Admin, send a request, quote it, and accept the quote.
+- [ ] Claim a venue with a test account, approve it in Admin, send a request, quote it, and accept the quote. Undo the claim afterwards.
 
 ## Good to know
 - Free Supabase projects pause after a week without activity. Open the dashboard and restore it before a demo.

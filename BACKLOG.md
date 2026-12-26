@@ -10,7 +10,7 @@ Real map that filters as you move it, search links that can be shared, seated/st
 2. Six-digit login codes. Needs the same email sender.
 3. Check the 90 hidden venues (Admin > Địa điểm > Cần kiểm tra) and confirm the approximate map pins (Ghim chưa xác nhận).
    Real photos: ask each venue, or show Google Places photos through the official API (needs the owner's key and billing).
-4. Lawyer review of the draft terms and privacy pages.
+4. Lawyer review of the terms and privacy pages. They are still drafts; the note saying so was removed from the pages on 26 Dec 2026.
 5. A place for partners to add their own English description.
 
 ## Needs real venues or bookings first
