@@ -1,20 +1,21 @@
 // Vocabulary, catalogue and every call to Supabase. Screens talk to DB and Store, never to Supabase directly.
 // Permissions are enforced by the database (supabase/*.sql); hiding a button here is only for convenience.
 const DB = (() => {
-  const areas = { q1: 'Quận 1', q3: 'Quận 3', q4: 'Quận 4', q7: 'Quận 7', q10: 'Quận 10', q12: 'Quận 12', pn: 'Phú Nhuận', tp: 'Tân Phú', td: 'Thảo Điền', thuduc: 'Thủ Đức' };
-  const types = { meeting_room: 'Phòng họp', workshop_space: 'Không gian workshop', studio: 'Studio' };
-  const events = { meeting: 'Họp', workshop: 'Workshop', training: 'Đào tạo', photo_shoot: 'Chụp ảnh', filming: 'Quay phim' };
-  const units = { hour: 'giờ', session: 'gói 4 giờ' };
+  const areas = { q1: tr('Quận 1'), q3: tr('Quận 3'), q4: tr('Quận 4'), q7: tr('Quận 7'), q10: tr('Quận 10'), q12: tr('Quận 12'), pn: tr('Phú Nhuận'), tp: tr('Tân Phú'), td: tr('Thảo Điền'), thuduc: tr('Thủ Đức') };
+  const types = { meeting_room: tr('Phòng họp'), workshop_space: tr('Không gian workshop'), studio: 'Studio' };
+  const events = { meeting: tr('Họp'), workshop: tr('Workshop'), training: tr('Đào tạo'), photo_shoot: tr('Chụp ảnh'), filming: tr('Quay phim') };
+  const units = { hour: tr('giờ'), session: tr('gói 4 giờ') };
   const priceSteps = [100000, 200000, 500000, 1000000];
   const layouts = ['Bàn họp', 'Lớp học', 'Rạp hát', 'Chữ U', 'Bàn tiệc', 'Đứng'];
-  const amenities = { wifi: 'Wi-Fi', ac: 'Máy lạnh', projector: 'Máy chiếu', screen: 'Màn hình', whiteboard: 'Bảng trắng', microphone: 'Micro', pa: 'Âm thanh', stage: 'Sân khấu', tables_chairs: 'Bàn ghế', natural_light: 'Ánh sáng tự nhiên', wheelchair: 'Lối đi cho xe lăn', catering: 'Phục vụ đồ ăn tại chỗ', own_catering: 'Được mang đồ ăn từ ngoài', support: 'Hỗ trợ kỹ thuật', parking: 'Chỗ đậu xe' };
+  const amenities = { wifi: 'Wi-Fi', ac: tr('Máy lạnh'), projector: tr('Máy chiếu'), screen: tr('Màn hình'), whiteboard: tr('Bảng trắng'), microphone: tr('Micro'), pa: tr('Âm thanh'), stage: tr('Sân khấu'), tables_chairs: tr('Bàn ghế'), natural_light: tr('Ánh sáng tự nhiên'), wheelchair: tr('Lối đi cho xe lăn'), catering: tr('Phục vụ đồ ăn tại chỗ'), own_catering: tr('Được mang đồ ăn từ ngoài'), support: tr('Hỗ trợ kỹ thuật'), parking: tr('Chỗ đậu xe') };
   const scene = { meeting_room: 'meeting', workshop_space: 'workshop', studio: 'studio' }, tones = ['sage', 'clay', 'navy', 'stone'];
   let all = [], venues = [];
   const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
-  const load = (v, s) => { venues = v; all = s.map(x => { const p = v.find(y => y.venue_id === x.venue_id) || {}; return { ...p, ...x, mode: x.record_mode === 'demo' ? 'demo' : p.owner_id ? 'partner' : 'real', image: x.image || `placeholder:${scene[x.space_type]}/${tones[hash(x.space_id) % 4]}`, own_amenities: x.amenities, amenities: p.parking ? [...x.amenities, 'parking'] : x.amenities }; }); };
+  const load = (v, s) => { venues = v; all = s.map(x => { const p = v.find(y => y.venue_id === x.venue_id) || {}; return { ...p, about: p.about && tr(p.about), ward: p.ward && tr(p.ward), ...x, space_name: tr(x.space_name), description: x.description && tr(x.description), quote_note: x.quote_note && tr(x.quote_note), rates: x.rates.map(r => ({ ...r, ...Object.fromEntries(['label', 'deposit', 'includes', 'extra'].filter(k => r[k]).map(k => [k, tr(r[k])])) })), raw: x, mode: x.record_mode === 'demo' ? 'demo' : p.owner_id ? 'partner' : 'real', image: x.image || `placeholder:${scene[x.space_type]}/${tones[hash(x.space_id) % 4]}`, own_amenities: x.amenities, amenities: p.parking ? [...x.amenities, 'parking'] : x.amenities }; }); };
   // lowest public rate for one unit, or the first unit the space offers; null = a quote is needed
   const from = (s, unit) => { const r = s.rates.filter(r => r.headline), u = unit || (r.some(x => x.unit === 'hour') ? 'hour' : 'session'); return r.filter(x => x.unit === u).sort((a, b) => a.amount - b.amount)[0] || null; };
-  return { areas, types, events, units, priceSteps, layouts, amenities, load, from, all: () => all, venues: () => venues, spaces: () => all.filter(s => s.status === 'published'), space: id => all.find(s => s.space_id === id), venue: id => venues.find(v => v.venue_id === id) };
+  return { areas, types, events, units, priceSteps, layouts, amenities, load, from, all: () => all, venues: () => venues, spaces: () => all.filter(s => s.status === 'published'), space: id => all.find(s => s.space_id === id), original: id => { const s = all.find(s => s.space_id === id); return s && { ...s, ...s.raw }; }, // original = what is stored, for the edit form
+    countOf: (n, type) => type === 'meeting_room' ? tr`${n} phòng họp` : type === 'workshop_space' ? tr`${n} không gian workshop` : type === 'studio' ? tr`${n} studio` : tr`${n} không gian`, venue: id => venues.find(v => v.venue_id === id) };
 })();
 
 const loadScript = src => new Promise((y, n) => { const e = document.createElement('script'); e.src = src; e.onload = y; e.onerror = () => n(Error('network')); document.head.append(e); });
