@@ -1,7 +1,9 @@
 // Vocabulary, catalogue and every call to Supabase. Screens talk to DB and Store, never to Supabase directly.
 // Permissions are enforced by the database (supabase/*.sql); hiding a button here is only for convenience.
 const DB = (() => {
-  const areas = { q1: tr('Quận 1'), q3: tr('Quận 3'), q4: tr('Quận 4'), q7: tr('Quận 7'), q10: tr('Quận 10'), q12: tr('Quận 12'), pn: tr('Phú Nhuận'), tp: tr('Tân Phú'), td: tr('Thảo Điền'), thuduc: tr('Thủ Đức') };
+  const areas = { q1: tr('Quận 1'), q2: tr('Quận 2'), q3: tr('Quận 3'), q4: tr('Quận 4'), q5: tr('Quận 5'), q6: tr('Quận 6'), q7: tr('Quận 7'), q8: tr('Quận 8'), q10: tr('Quận 10'), q11: tr('Quận 11'), q12: tr('Quận 12'), td: tr('Thảo Điền'), thuduc: tr('Thủ Đức'), bt: tr('Bình Thạnh'), pn: tr('Phú Nhuận'), gv: tr('Gò Vấp'), tb: tr('Tân Bình'), tp: tr('Tân Phú'), btan: tr('Bình Tân'), nb: tr('Nhà Bè'), bc: tr('Bình Chánh'), cc: tr('Củ Chi') };
+  const categories = { coworking: tr('Phòng họp, coworking'), cafe: tr('Cafe'), event_centre: tr('Trung tâm sự kiện'), hotel: tr('Khách sạn'), studio: tr('Studio, phim trường'), art: tr('Nghệ thuật, nhà hát'), garden: tr('Workshop, sân vườn') };
+  const look = { coworking: 'meeting', hotel: 'meeting', event_centre: 'meeting', cafe: 'workshop', garden: 'workshop', studio: 'studio', art: 'studio' }; // drawing used until there is a photo
   const types = { meeting_room: tr('Phòng họp'), workshop_space: tr('Không gian workshop'), studio: 'Studio' };
   const events = { meeting: tr('Họp'), workshop: tr('Workshop'), training: tr('Đào tạo'), seminar: tr('Hội thảo'), photo_shoot: tr('Chụp ảnh'), filming: tr('Quay phim') };
   const units = { hour: tr('giờ'), session: tr('gói 4 giờ') };
@@ -11,10 +13,12 @@ const DB = (() => {
   const scene = { meeting_room: 'meeting', workshop_space: 'workshop', studio: 'studio' }, tones = ['sage', 'clay', 'navy', 'stone'];
   let all = [], venues = [];
   const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
-  const load = (v, s) => { venues = v; all = s.map(x => { const p = v.find(y => y.venue_id === x.venue_id) || {}; return { ...p, about: p.about && tr(p.about), ward: p.ward && tr(p.ward), ...x, space_name: tr(x.space_name), description: x.description && tr(x.description), quote_note: x.quote_note && tr(x.quote_note), rates: x.rates.map(r => ({ ...r, ...Object.fromEntries(['label', 'deposit', 'includes', 'extra'].filter(k => r[k]).map(k => [k, tr(r[k])])) })), raw: x, mode: x.record_mode === 'demo' ? 'demo' : p.owner_id ? 'partner' : 'real', image: x.image || `placeholder:${scene[x.space_type]}/${tones[hash(x.space_id) % 4]}`, own_amenities: x.amenities, amenities: p.parking ? [...x.amenities, 'parking'] : x.amenities }; }); };
+  const load = (v, s) => { venues = v.map(x => ({ ...x, image: `placeholder:${look[x.category] || 'meeting'}/${tones[hash(x.venue_id) % 4]}` })); all = s.map(x => { const p = v.find(y => y.venue_id === x.venue_id) || {}; return { ...p, about: p.about && tr(p.about), ward: p.ward && tr(p.ward), ...x, space_name: tr(x.space_name), description: x.description && tr(x.description), quote_note: x.quote_note && tr(x.quote_note), rates: x.rates.map(r => ({ ...r, ...Object.fromEntries(['label', 'deposit', 'includes', 'extra'].filter(k => r[k]).map(k => [k, tr(r[k])])) })), raw: x, mode: x.record_mode === 'demo' ? 'demo' : p.owner_id ? 'partner' : 'real', image: x.image || `placeholder:${scene[x.space_type]}/${tones[hash(x.space_id) % 4]}`, own_amenities: x.amenities, amenities: p.parking ? [...x.amenities, 'parking'] : x.amenities }; }); };
   // lowest public rate for one unit, or the first unit the space offers; null = a quote is needed
   const from = (s, unit) => { const r = s.rates.filter(r => r.headline), u = unit || (r.some(x => x.unit === 'hour') ? 'hour' : 'session'); return r.filter(x => x.unit === u).sort((a, b) => a.amount - b.amount)[0] || null; };
-  return { areas, types, events, units, priceSteps, layouts, amenities, load, from, all: () => all, venues: () => venues, spaces: () => all.filter(s => s.status === 'published'), space: id => all.find(s => s.space_id === id), original: id => { const s = all.find(s => s.space_id === id); return s && { ...s, ...s.raw }; }, // original = what is stored, for the edit form
+  // listed places without a published room
+  const places = () => { const has = new Set(all.filter(s => s.status === 'published').map(s => s.venue_id)); return venues.filter(v => v.listed && !has.has(v.venue_id)).sort((a, b) => !!b.photo - !!a.photo || (b.hire === 'yes') - (a.hire === 'yes')); };
+  return { areas, categories, places, types, events, units, priceSteps, layouts, amenities, load, from, all: () => all, venues: () => venues, spaces: () => all.filter(s => s.status === 'published'), space: id => all.find(s => s.space_id === id), original: id => { const s = all.find(s => s.space_id === id); return s && { ...s, ...s.raw }; }, // original = what is stored, for the edit form
     countOf: (n, type) => type === 'meeting_room' ? tr`${n} phòng họp` : type === 'workshop_space' ? tr`${n} không gian workshop` : type === 'studio' ? tr`${n} studio` : tr`${n} không gian`, venue: id => venues.find(v => v.venue_id === id) };
 })();
 
@@ -47,7 +51,7 @@ const Store = (() => {
     withdraw: id => rpc('withdraw_booking', { p_id: id }), answer: (id, yes) => rpc('answer_quote', { p_id: id, p_accept: yes }), send: (id, body) => rpc('send_message', { p_id: id, p_body: body }), read: id => rpc('mark_read', { p_id: id }),
     quote: (id, q) => rpc('send_quote', { p_id: id, p_amount: q.amount, p_deposit: q.deposit, p_note: q.note, p_days: q.days }), decide: (id, yes, why) => rpc('decide_booking', { p_id: id, p_approve: yes, p_reason: why || '' }),
     claim: (id, message) => rpc('claim_venue', { p_venue_id: id, p_message: message }), decideClaim: (id, yes) => rpc('decide_claim', { p_id: id, p_approve: yes }),
-    saveVenue: p => rpc('save_venue', { p }), saveSpace: p => rpc('save_space', { p }), setStatus: (id, st) => rpc('set_space_status', { p_space_id: id, p_status: st }),
+    saveVenue: p => rpc('save_venue', { p }), saveSpace: p => rpc('save_space', { p }), setListed: (id, on) => rpc('set_venue_listed', { p_venue_id: id, p_on: on }), setStatus: (id, st) => rpc('set_space_status', { p_space_id: id, p_status: st }),
     upload: async blob => { const path = `${me.id}/${uuid()}.jpg`; ok(await sb.storage.from('space-photos').upload(path, blob, { contentType: 'image/jpeg' })); return sb.storage.from('space-photos').getPublicUrl(path).data.publicUrl; }
   };
 })();

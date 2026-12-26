@@ -16,4 +16,4 @@ const tr = (s, ...v) => {
 };
 const setLang = l => { try { localStorage.setItem('sanh-lang', l); } catch (e) {} const u = new URL(location.href); if (l === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang'); history.replaceState(null, '', u); location.reload(); };
 document.documentElement.lang = LANG;
-if (LANG === 'en') { document.title = 'Rent meeting rooms, workshop spaces and studios in Ho Chi Minh City | Sảnh'; const h = document.querySelector('#root h1'); if (h) h.textContent = tr('Tìm không gian phù hợp cho sự kiện của bạn'); }
+if (LANG === 'en') { document.title = 'Find your perfect spot. | spot.'; }

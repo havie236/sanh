@@ -1,4 +1,4 @@
-# Sảnh: dataflow
+# spot. dataflow
 
 Three portals, one backend. The browser never writes a table directly (except favourites and blocked days, which are limited to the person's own rows). Everything else goes through database functions that check who is asking.
 

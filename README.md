@@ -1,4 +1,4 @@
-# Sảnh: from zero to a live prototype
+# spot. from zero to a live prototype
 
 `public/` is the website. `supabase/` holds the database files, run in number order. There is nothing to install.
 The site needs step 3 before it shows anything.
@@ -10,8 +10,8 @@ The site needs step 3 before it shows anything.
 ## 2. Create the database (Supabase, free plan)
 1. Create an account at supabase.com and a new project. Pick the Singapore region if it is offered. Save the database password somewhere safe.
 2. Open **SQL Editor**. Paste all of `supabase/01_schema.sql` and press **Run**. Do this once.
-3. Do the same with `02_data.sql`, `03_portals.sql` and `04_listings.sql`, in that order.
-4. Check: **Table Editor > spaces** should show 72 rows.
+3. Do the same with `02_data.sql`, `03_portals.sql`, `04_listings.sql`, `05_scouting.sql` and `06_scouted_venues.sql`, in that order.
+4. Check: **Table Editor > spaces** should show 73 rows, and **venues** 228.
 
 ## 3. Connect the website to the database
 1. In Supabase, open **Project Settings** and find the project URL and the **publishable** key.
