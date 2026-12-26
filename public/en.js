@@ -81,6 +81,7 @@ window.EN = {
   "Họp": "Meetings",
   "Workshop": "Workshops",
   "Đào tạo": "Training",
+  "Hội thảo": "Seminars",
   "Chụp ảnh": "Photo shoots",
   "Quay phim": "Filming",
   "giờ": "hour",

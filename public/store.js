@@ -3,7 +3,7 @@
 const DB = (() => {
   const areas = { q1: tr('Quận 1'), q3: tr('Quận 3'), q4: tr('Quận 4'), q7: tr('Quận 7'), q10: tr('Quận 10'), q12: tr('Quận 12'), pn: tr('Phú Nhuận'), tp: tr('Tân Phú'), td: tr('Thảo Điền'), thuduc: tr('Thủ Đức') };
   const types = { meeting_room: tr('Phòng họp'), workshop_space: tr('Không gian workshop'), studio: 'Studio' };
-  const events = { meeting: tr('Họp'), workshop: tr('Workshop'), training: tr('Đào tạo'), photo_shoot: tr('Chụp ảnh'), filming: tr('Quay phim') };
+  const events = { meeting: tr('Họp'), workshop: tr('Workshop'), training: tr('Đào tạo'), seminar: tr('Hội thảo'), photo_shoot: tr('Chụp ảnh'), filming: tr('Quay phim') };
   const units = { hour: tr('giờ'), session: tr('gói 4 giờ') };
   const priceSteps = [100000, 200000, 500000, 1000000];
   const layouts = ['Bàn họp', 'Lớp học', 'Rạp hát', 'Chữ U', 'Bàn tiệc', 'Đứng'];
